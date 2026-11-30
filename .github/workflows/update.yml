@@ -1,5 +1,7 @@
-# Rebuilds dashboard_data.json once a day at 09:00 Asia/Shanghai (01:00 UTC),
-# and on workflow_dispatch. Uses the built-in GITHUB_TOKEN; no deploy key or secret.
+# Rebuilds dashboard_data.json twice a day at 07:00 and 19:00 Asia/Shanghai
+# (23:00 UTC and 11:00 UTC), including weekends. Replaces the previous
+# once-daily schedule at 09:00 Asia/Shanghai (01:00 UTC). Also runs on
+# workflow_dispatch. Uses the built-in GITHUB_TOKEN; no deploy key or secret.
 #
 # The build script replaces dashboard_data.json only after the document validates.
 # A refused or crashed build exits non-zero, so this job never reaches the commit
@@ -8,7 +10,8 @@
 name: update-dashboard
 on:
   schedule:
-    - cron: "0 1 * * *"    # 09:00 Asia/Shanghai (01:00 UTC)
+    - cron: "0 23 * * *"    # 07:00 Asia/Shanghai (23:00 UTC)
+    - cron: "0 11 * * *"    # 19:00 Asia/Shanghai (11:00 UTC)
   workflow_dispatch: {}
 permissions:
   contents: write

@@ -252,6 +252,26 @@ html[data-theme="dark"] .disc{color:#101820}
 #top:hover{border-color:var(--ink);color:var(--ink)}
 #top.show{display:flex}
 
+/* 页脚上方的交易所注册：两张小卡片，不进图表区 */
+.refs{border-top:2px solid var(--rule);padding:28px 0 8px}
+.refs-label{margin:0 0 14px;font-size:14.5px;font-weight:700;color:var(--ink3);
+  letter-spacing:.04em;text-align:center}
+.refs-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:14px;max-width:860px;margin:0 auto}
+.ref{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit;
+  background:var(--card);border:2px solid var(--rule);border-radius:12px;
+  padding:16px 18px 14px;transition:border-color .15s}
+.ref:hover{border-color:var(--crown)}
+.ref-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.ref-name{font-weight:800;font-size:18px;letter-spacing:-.01em;color:var(--ink)}
+.ref-mark{font-size:13.5px;font-weight:600;color:var(--ink3)}
+.ref-act{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--crown);
+  border:1.5px solid var(--crown);border-radius:14px;padding:2px 9px;white-space:nowrap}
+.ref-desc{font-size:14px;color:var(--ink2);line-height:1.45}
+.ref-code{margin-top:6px;display:flex;align-items:baseline;gap:8px;color:var(--ink)}
+.ref-code span{color:var(--ink3);font-weight:600;font-size:13.5px}
+.ref-code b{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.04em}
+
 footer{border-top:2px solid var(--rule);padding:36px 0 90px;color:var(--ink2);
   font-size:16.5px;text-align:center}
 footer p{max-width:64ch;margin:0 auto 14px;line-height:1.65}
@@ -261,6 +281,8 @@ footer code{font-family:var(--mono);font-size:15px;color:var(--ink);background:v
 @media (max-width:780px){
   body{font-size:16.5px}
   .wrap{padding:0 17px}
+  .refs{padding:22px 0 4px}
+  .ref{padding:14px 14px 12px}
   .navbar{margin:0 -17px;padding:9px 17px}
   header{padding:30px 0 26px}
   .ptop{grid-template-columns:1fr;gap:16px}
@@ -275,7 +297,7 @@ footer code{font-family:var(--mono);font-size:15px;color:var(--ink);background:v
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* 系统开启「增强对比度」时加粗描边 */
 @media (prefers-contrast:more){
-  .panel,.pill,.chip,#top{border-color:var(--ink)}
+  .panel,.pill,.chip,.ref,#top{border-color:var(--ink)}
   .summary,.pmeta,footer{color:var(--ink)}
 }
 </style>
@@ -366,6 +388,8 @@ footer code{font-family:var(--mono);font-size:15px;color:var(--ink);background:v
     <div class="rate-notes" id="chinaNotes"></div>
   </section>
 
+  <section class="refs" id="refs"></section>
+
   <footer id="footer"></footer>
 </div>
 <button id="top" type="button" aria-label="Top">↑</button>
@@ -450,6 +474,11 @@ const I18N={
   low:'期内最低',dd52:'距 52 周高点',lastZone:'上次进恐慌区',lastNow:'当前就在恐慌区',
   lastNever:'期内从未进过恐慌区',close:'收盘',daysAgo:n=>`${n} 天前`,
   priceLog:'价格 · 对数',live:'实时',
+  refsLabel:'交易所注册',
+  refs:{
+    binance:{name:'币安',mark:'Binance',act:'快速注册',desc:'专属注册（永久自动返佣）',codeLabel:'邀请码'},
+    okx:{name:'欧易',mark:'OKX',act:'快速注册',desc:'官方注册（官方直达注册通道）',codeLabel:'邀请码'}
+  },
   foot:['颜色只表示一件事：这个市场现在在它自己的历史里有多便宜。绿=罕见的便宜，红=罕见的贵。跟涨跌无关。',
    '比特币价格每 30 秒刷新。其余标的没有可直接调用的实时行情，显示最近一个交易日收盘价。',
    '<b>分位一律按收盘价计算，不随盘中价格变动。</b>五个指标和连续天数判定都建立在收盘价上。',
@@ -509,6 +538,11 @@ const I18N={
   low:'Period low',dd52:'From 52w high',lastZone:'Last in fear zone',lastNow:'In fear zone now',
   lastNever:'Never in fear zone',close:'Close',daysAgo:n=>`${n}d ago`,
   priceLog:'Price · log',live:'live',
+  refsLabel:'Exchange registration',
+  refs:{
+    binance:{name:'Binance',mark:'',act:'Quick registration',desc:'Exclusive registration (lifetime auto rebate)',codeLabel:'Invite code'},
+    okx:{name:'OKX',mark:'',act:'Quick registration',desc:'Official registration (direct signup channel)',codeLabel:'Invite code'}
+  },
   foot:['Colour says one thing: how cheap this market is relative to its own history. Green = rarely this cheap, red = rarely this expensive. Not about up or down.',
    'Bitcoin price refreshes every 30s. The others have no directly callable live feed, so the last close is shown.',
    '<b>Percentiles always use closing prices</b> — the five indicators and the consecutive-day rules are all built on closes.',
@@ -529,6 +563,11 @@ function _readStoredLang(){try{return localStorage.getItem(LANG_KEY);}catch(e){r
 function _storeLang(v){try{localStorage.setItem(LANG_KEY,v);}catch(e){}}
 let LANG = _readStoredLang() || ((navigator.language||'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en');
 const T=()=>I18N[LANG];
+/* 站主自己的两条交易所注册邀请链接，文案随语言切换，链接本身不变。 */
+const REF_LINKS=[
+  {id:'binance',code:'ONEBITKING',href:'https://binance.com/join?ref=ONEBITKING'},
+  {id:'okx',code:'ZL4ZGY27',href:'https://okx.com/join/ZL4ZGY27'}
+];
 const nameOf=a => LANG==='en' ? (NAME_EN[a.symbol]||a.name) : a.name;
 const tierName=t => LANG==='en' ? (TIER_EN[t.name]||t.name) : t.name;
 
@@ -1317,6 +1356,18 @@ function paintChrome(){
   $('#scaleHi').textContent=CB?t.scaleHiCB:t.scaleHi;
   $('#scaleHi').style.color=heat(100);
   $('#demoBanner').textContent=t.demo;
+  const refsEl=$('#refs');
+  refsEl.setAttribute('aria-label',t.refsLabel);
+  refsEl.innerHTML=`<p class="refs-label">${t.refsLabel}</p><div class="refs-row">`
+    +REF_LINKS.map(r=>{
+      const s=t.refs[r.id];
+      const mark=s.mark?`<span class="ref-mark">${s.mark}</span>`:'';
+      return `<a class="ref" href="${r.href}" target="_blank" rel="noopener">`
+        +`<span class="ref-top"><span class="ref-name">${s.name}</span>${mark}<span class="ref-act">${s.act}</span></span>`
+        +`<span class="ref-desc">${s.desc}</span>`
+        +`<span class="ref-code"><span>${s.codeLabel}</span><b>${r.code}</b></span></a>`;
+    }).join('')
+    +`</div>`;
   $('#footer').innerHTML=t.foot.map(p=>`<p>${p}</p>`).join('')
     +`<p class="copyright">${t.copyright}</p>`;
   if(DATA&&!DATA.demo&&DATA.generated_at){

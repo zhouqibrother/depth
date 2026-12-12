@@ -1,7 +1,7 @@
 {
  "alternative.me": "ok (last 2026-12-12)",
  "BTC-USD": "ok (yahoo, last 2026-12-12, 0d old)",
- "ahr999": 0.171,
+ "ahr999": 0.173,
  "GC=F": "ok (yahoo, last 2026-12-11, 1d old)",
  "^GSPC": "ok (yahoo, last 2026-12-11, 1d old)",
  "^NDX": "ok (yahoo, last 2026-12-11, 1d old)",
@@ -20,6 +20,6 @@
  "rates": "ok (H.15+Treasury, {\"yield_curve_2s10s\": \"2026-12-11\", \"move_index\": \"2026-12-11\", \"yield_3m\": \"2026-12-11\", \"yield_2y\": \"2026-12-11\", \"yield_10y\": \"2026-12-11\", \"yield_30y\": \"2026-12-11\"})",
  "^MOVE": "ok (yahoo, last 2026-12-11)",
  "LPR (akshare/Eastmoney)": "ok (last 2026-11-20)",
- "composite": "2026-12-12 11.175 coverage 1.0",
+ "composite": "2026-12-12 11.199 coverage 1.0",
  "published": true
 }
